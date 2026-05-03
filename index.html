@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>♟ Schach Notation</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0d1117;
+      --card:        #161b22;
+      --border:      #30363d;
+      --text:        #e6edf3;
+      --text-dim:    #8b949e;
+      --me-bg:       #0d1f0e;
+      --me-border:   #2ea043;
+      --me-head:     #4ade80;
+      --opp-bg:      #1f0d0e;
+      --opp-border:  #ef4444;
+      --opp-head:    #f87171;
+      --primary:     #1f6feb;
+      --primary-h:   #388bfd;
+      --btn:         #21262d;
+      --btn-h:       #30363d;
+      --danger:      #f85149;
+      --radius:      8px;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .view {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    /* ── Typography ── */
+    h1 { font-size: 1.25rem; font-weight: 700; margin-bottom: 20px; }
+    h2 {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-opp {
+      background: var(--opp-bg);
+      border: 1px solid var(--opp-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-opp h2 { color: var(--opp-head); }
+
+    .card-me {
+      background: var(--me-bg);
+      border: 1px solid var(--me-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card-me h2 { color: var(--me-head); }
+
+    /* ── Form elements ── */
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    textarea {
+      display: block;
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus,
+    input[type="url"]:focus,
+    textarea:focus { border-color: var(--primary); }
+
+    /* 20-char wide inputs — no maxlength, scrolls if longer */
+    .f20 {
+      width: 20ch;
+      max-width: 100%;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .row label { margin-bottom: 0; flex-shrink: 0; }
+    .row input[type="text"] { margin-bottom: 0; flex: 1; min-width: 0; }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ── Buttons ── */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--btn);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: background 0.12s;
+      min-height: 48px;
+      font-weight: 500;
+    }
+    button:hover { background: var(--btn-h); }
+    button:active { opacity: 0.8; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--primary-h); border-color: var(--primary-h); }
+
+    .btn-full { width: 100%; }
+
+    .btn-danger { color: var(--danger); border-color: #5a1a1a; }
+    .btn-danger:hover { background: #1f0a0a; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-row button { flex: 1; }
+
+    /* ── Color selector ── */
+    .color-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .color-opt {
+      flex: 1;
+      padding: 14px 8px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--btn);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.12s;
+      min-height: 52px;
+    }
+    .color-opt.sel {
+      border-color: var(--primary);
+      background: #0d1a2e;
+    }
+
+    /* ── Move header ── */
+    .move-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .move-header .big { font-size: 1.25rem; font-weight: 700; }
+    .move-header .small { font-size: 0.78rem; color: var(--text-dim); margin-top: 3px; word-break: break-all; }
+
+    /* ── History ── */
+    details { margin-top: 4px; }
+    summary {
+      cursor: pointer;
+      padding: 10px 0;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    summary::before { content: '▶'; font-size: 0.65rem; }
+    details[open] summary::before { content: '▼'; }
+
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+    .hist-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+    .hist-item .hi-label { color: var(--text-dim); margin-bottom: 2px; font-size: 0.75rem; }
+    .hist-item .hi-val { color: var(--text); }
+
+    /* ── Status banners ── */
+    .status {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      border: 1px solid;
+    }
+    .status-info    { background: #0a1428; border-color: var(--primary);  color: #7ab8ff; }
+    .status-ok      { background: #0d1f0e; border-color: var(--me-border); color: var(--me-head); }
+    .status-err     { background: #1f0a0a; border-color: var(--opp-border); color: var(--opp-head); }
+
+    /* ── PGN output ── */
+    .pgn-out {
+      font-family: 'Courier New', monospace;
+      font-size: 12.5px;
+      resize: vertical;
+      min-height: 180px;
+      white-space: pre;
+    }
+
+    [hidden] { display: none !important; }
+    .mt12 { margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ VIEW: SETUP -->
+<div id="v-setup" class="view">
+  <h1>♟ Schach Notation</h1>
+
+  <div class="card">
+    <label for="in-url">Lichess-Spiel-URL</label>
+    <input type="url" id="in-url" placeholder="https://lichess.org/abc123ef">
+
+    <label>Deine Farbe</label>
+    <div class="color-row">
+      <button class="color-opt sel" id="btn-white" onclick="pickColor('white')">♔ Weiß</button>
+      <button class="color-opt"     id="btn-black" onclick="pickColor('black')">♚ Schwarz</button>
+    </div>
+
+    <button class="btn-primary btn-full" onclick="startGame()">Partie starten →</button>
+  </div>
+
+  <div id="resume-card" class="card" hidden>
+    <p style="font-size:.88rem; color:var(--text-dim); margin-bottom:12px;">
+      Gespeicherte Partie gefunden. Fortsetzen?
+    </p>
+    <div class="btn-row">
+      <button onclick="resumeGame()">Fortsetzen</button>
+      <button class="btn-danger" onclick="discardSession()">Verwerfen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ VIEW: GAME -->
+<div id="v-game" class="view" hidden>
+
+  <div class="move-header">
+    <div class="big" id="g-label">Zug 1 · Weiß am Zug</div>
+    <div class="small" id="g-url"></div>
+  </div>
+
+  <!-- Gegner am Zug -->
+  <div id="f-opp" class="card-opp" hidden>
+    <h2>Gegner am Zug</h2>
+    <label for="o-checks">Schachgebote</label>
+    <input type="text" id="o-checks" class="f20" placeholder="z.B. Nf6+, Rc1+">
+    <label for="o-caps">Schlagzüge</label>
+    <input type="text" id="o-caps"   class="f20" placeholder="z.B. Rxd5, Bxf3">
+    <label for="o-thr">Gefahren</label>
+    <input type="text" id="o-thr"    class="f20" placeholder="z.B. Qh7# Drohung">
+  </div>
+
+  <!-- Ich am Zug -->
+  <div id="f-me" class="card-me" hidden>
+    <h2>Ich am Zug</h2>
+    <label for="m-c1">Kandidat 1</label>
+    <input type="text" id="m-c1" class="f20" placeholder="z.B. Nf3">
+    <label for="m-c2">Kandidat 2</label>
+    <input type="text" id="m-c2" class="f20" placeholder="z.B. Bc4">
+    <label for="m-c3">Kandidat 3</label>
+    <input type="text" id="m-c3" class="f20" placeholder="z.B. d3">
+    <div class="row">
+      <input type="checkbox" id="m-bl">
+      <label for="m-bl" style="color:var(--text)">Blundercheck</label>
+      <input type="text" id="m-blm" class="f20" placeholder="gespielte Zug">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" style="flex:2" onclick="nextMove()">Nächster Zug →</button>
+    <button class="btn-danger"                  onclick="endGame()">Beenden</button>
+  </div>
+
+  <details id="hist-details">
+    <summary id="hist-sum">Zughistorie (0)</summary>
+    <div class="hist-list" id="hist-list"></div>
+  </details>
+</div>
+
+<!-- ══════════════════════════════════════════════════ VIEW: POST-GAME -->
+<div id="v-post" class="view" hidden>
+  <h1>♟ Partie abschließen</h1>
+
+  <div id="p-status" class="status status-info">PGN wird von Lichess geladen…</div>
+
+  <div id="p-out-card" class="card" hidden>
+    <h2>Annotiertes PGN</h2>
+    <textarea id="p-out" class="pgn-out" readonly></textarea>
+    <div class="btn-row mt12">
+      <button onclick="copyPGN()">Kopieren</button>
+      <button class="btn-primary" onclick="downloadPGN()">PGN speichern</button>
+    </div>
+  </div>
+
+  <div id="p-manual-card" class="card" hidden>
+    <h2>PGN manuell einfügen</h2>
+    <textarea id="p-manual" placeholder="PGN hier einfügen…" style="min-height:100px;"></textarea>
+    <button class="btn-primary btn-full" onclick="useManualPGN()">Annotieren</button>
+  </div>
+
+  <div class="card mt12">
+    <div class="btn-row">
+      <button onclick="downloadJSON()">Session als JSON</button>
+      <button onclick="newGame()">Neue Partie</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────── State
+const LS = 'schach_v1';
+
+let sess = null;   // { gameUrl, gameId, playerColor, startedAt, moves[] }
+let ply  = 1;      // current ply (1-based)
+
+// ─────────────────────────────────────────── Helpers
+
+function gameIdFromUrl(url) {
+  const m = url.match(/lichess\.org\/([a-zA-Z0-9]{8})/);
+  return m ? m[1] : '';
+}
+
+// Whose move is ply p for the given playerColor?
+// White moves on odd plies, black on even.
+function sideOf(p, color) {
+  const whiteMove = p % 2 === 1;
+  return (color === 'white') === whiteMove ? 'me' : 'opp';
+}
+
+function moveLabel(p) {
+  const n   = Math.ceil(p / 2);
+  const who = p % 2 === 1 ? 'Weiß' : 'Schwarz';
+  return `Zug ${n} · ${who} am Zug`;
+}
+
+function save() {
+  localStorage.setItem(LS, JSON.stringify({ sess, ply }));
+}
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(LS)); } catch { return null; }
+}
+
+function showView(name) {
+  ['setup','game','post'].forEach(v =>
+    document.getElementById(`v-${v}`).hidden = v !== name
+  );
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+}
+
+// ─────────────────────────────────────────── Setup view
+
+function pickColor(c) {
+  document.getElementById('btn-white').classList.toggle('sel', c === 'white');
+  document.getElementById('btn-black').classList.toggle('sel', c === 'black');
+}
+
+function selectedColor() {
+  return document.getElementById('btn-white').classList.contains('sel') ? 'white' : 'black';
+}
+
+function startGame() {
+  const url = document.getElementById('in-url').value.trim();
+  sess = {
+    gameUrl:     url,
+    gameId:      gameIdFromUrl(url),
+    playerColor: selectedColor(),
+    startedAt:   new Date().toISOString(),
+    moves:       []
+  };
+  ply = 1;
+  save();
+  renderGame();
+  showView('game');
+}
+
+function resumeGame() {
+  const s = load();
+  if (!s) return;
+  sess = s.sess;
+  ply  = s.ply;
+  renderGame();
+  showView('game');
+}
+
+function discardSession() {
+  localStorage.removeItem(LS);
+  document.getElementById('resume-card').hidden = true;
+}
+
+function newGame() {
+  localStorage.removeItem(LS);
+  document.getElementById('in-url').value = '';
+  pickColor('white');
+  checkResume();
+  showView('setup');
+}
+
+// ─────────────────────────────────────────── Game view
+
+function renderGame() {
+  const side = sideOf(ply, sess.playerColor);
+
+  document.getElementById('g-label').textContent = moveLabel(ply);
+  document.getElementById('g-url').textContent   = sess.gameUrl || '';
+
+  const oppCard = document.getElementById('f-opp');
+  const meCard  = document.getElementById('f-me');
+  oppCard.hidden = side !== 'opp';
+  meCard.hidden  = side !== 'me';
+
+  // Clear fields & focus first
+  if (side === 'opp') {
+    ['o-checks','o-caps','o-thr'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('o-checks').focus();
+  } else {
+    ['m-c1','m-c2','m-c3','m-blm'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('m-bl').checked = false;
+    document.getElementById('m-c1').focus();
+  }
+
+  renderHistory();
+}
+
+function collectMove() {
+  const side = sideOf(ply, sess.playerColor);
+  if (side === 'opp') {
+    return {
+      moveNumber: ply,
+      side: 'opp',
+      checks:   document.getElementById('o-checks').value.trim(),
+      captures: document.getElementById('o-caps').value.trim(),
+      threats:  document.getElementById('o-thr').value.trim()
+    };
+  } else {
+    return {
+      moveNumber:   ply,
+      side:         'me',
+      candidate1:   document.getElementById('m-c1').value.trim(),
+      candidate2:   document.getElementById('m-c2').value.trim(),
+      candidate3:   document.getElementById('m-c3').value.trim(),
+      blunderCheck: document.getElementById('m-bl').checked,
+      blunderMove:  document.getElementById('m-blm').value.trim()
+    };
+  }
+}
+
+function isEmpty(mv) {
+  if (mv.side === 'opp')
+    return !mv.checks && !mv.captures && !mv.threats;
+  return !mv.candidate1 && !mv.candidate2 && !mv.candidate3 && !mv.blunderCheck;
+}
+
+function storeCurrent() {
+  const mv = collectMove();
+  if (isEmpty(mv)) return;
+  const i = sess.moves.findIndex(m => m.moveNumber === ply);
+  if (i >= 0) sess.moves[i] = mv; else sess.moves.push(mv);
+}
+
+function nextMove() {
+  storeCurrent();
+  ply++;
+  save();
+  renderGame();
+}
+
+function endGame() {
+  storeCurrent();
+  save();
+  showView('post');
+  fetchAndAnnotate();
+}
+
+function renderHistory() {
+  const n = sess.moves.length;
+  document.getElementById('hist-sum').textContent = `Zughistorie (${n})`;
+
+  const rows = sess.moves.slice().reverse().map(mv => {
+    let val = '';
+    if (mv.side === 'opp') {
+      const p = [];
+      if (mv.checks)   p.push(`Schach: ${mv.checks}`);
+      if (mv.captures) p.push(`Schläge: ${mv.captures}`);
+      if (mv.threats)  p.push(`Gefahren: ${mv.threats}`);
+      val = p.join(' · ') || '–';
+    } else {
+      const cands = [mv.candidate1, mv.candidate2, mv.candidate3].filter(Boolean).join(', ');
+      const p = [];
+      if (cands) p.push(cands);
+      if (mv.blunderCheck) p.push(`✓${mv.blunderMove ? ' ' + mv.blunderMove : ''}`);
+      val = p.join(' · ') || '–';
+    }
+    return `<div class="hist-item">
+      <div class="hi-label">${moveLabel(mv.moveNumber)}</div>
+      <div class="hi-val">${esc(val)}</div>
+    </div>`;
+  });
+
+  document.getElementById('hist-list').innerHTML = rows.join('');
+}
+
+// ─────────────────────────────────────────── Post-game
+
+async function fetchAndAnnotate() {
+  const st = document.getElementById('p-status');
+
+  if (!sess.gameId) {
+    setStatus(st, 'err', 'Keine Lichess-ID in der URL — bitte PGN manuell einfügen.');
+    document.getElementById('p-manual-card').hidden = false;
+    return;
+  }
+
+  setStatus(st, 'info', `PGN wird geladen (${sess.gameId})…`);
+
+  try {
+    const res = await fetch(
+      `https://lichess.org/game/export/${sess.gameId}?clocks=true&moves=true`,
+      { headers: { Accept: 'application/x-chess-pgn' } }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const pgn = await res.text();
+    renderAnnotated(pgn);
+    setStatus(st, 'ok', 'PGN erfolgreich geladen und annotiert.');
+  } catch (e) {
+    setStatus(st, 'err', `Fehler beim Laden: ${e.message}. Bitte PGN manuell einfügen.`);
+    document.getElementById('p-manual-card').hidden = false;
+  }
+}
+
+function useManualPGN() {
+  const raw = document.getElementById('p-manual').value.trim();
+  if (!raw) return;
+  renderAnnotated(raw);
+  document.getElementById('p-status').hidden = true;
+}
+
+function renderAnnotated(pgn) {
+  const annotated = annotatePGN(pgn, sess.moves);
+  document.getElementById('p-out').value = annotated;
+  document.getElementById('p-out-card').hidden = false;
+}
+
+function setStatus(el, type, msg) {
+  el.className = `status status-${type}`;
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+// ─────────────────────────────────────────── PGN logic
+
+function annotatePGN(pgn, userMoves) {
+  // Split into header block and movetext
+  const sections = pgn.replace(/\r\n/g, '\n').split(/\n\n+/);
+  let headers  = '';
+  let movetext = '';
+
+  for (const s of sections) {
+    const t = s.trim();
+    if (!t) continue;
+    if (t.startsWith('[')) headers = t;
+    else if (!movetext) movetext = t;
+  }
+
+  if (!movetext) return pgn; // unparseable, return as-is
+
+  const noteMap = {};
+  for (const mv of userMoves) noteMap[mv.moveNumber] = mv;
+
+  return headers + '\n\n' + annotateMovetext(movetext, noteMap) + '\n';
+}
+
+function annotateMovetext(movetext, noteMap) {
+  // Tokenise: move numbers, comments, moves, result
+  // Order matters: longer alternatives first (O-O-O before O-O)
+  const TOKEN = /(\d+\.{1,3})|(\{[^}]*\})|(O-O-O|O-O|[NBRQK][a-h]?[1-8]?x?[a-h][1-8](?:=[NBRQK])?[+#]?[!?]*|[a-h]x[a-h][1-8](?:=[NBRQK])?[+#]?[!?]*|[a-h][1-8](?:=[NBRQK])?[+#]?[!?]*)|(1-0|0-1|1\/2-1\/2|\*)/g;
+
+  // Build token array, skip move numbers
+  const toks = [];
+  let m;
+  while ((m = TOKEN.exec(movetext)) !== null) {
+    if (m[1])      continue;                              // move number
+    else if (m[2]) toks.push({ t: 'c', v: m[2] });       // {comment}
+    else if (m[3] && m[3].length > 0) toks.push({ t: 'm', v: m[3] }); // move
+    else if (m[4]) toks.push({ t: 'r', v: m[4] });       // result
+  }
+
+  // Pair moves with their immediately following clock comment
+  const plies = []; // { p, move, clk|null }
+  let p = 0;
+  let result = '*';
+
+  for (let i = 0; i < toks.length; i++) {
+    if (toks[i].t === 'm') {
+      p++;
+      let clk = null;
+      if (i + 1 < toks.length && toks[i + 1].t === 'c') {
+        clk = toks[i + 1].v; // e.g. "{ [%clk 0:09:55] }"
+        i++;
+      }
+      plies.push({ p, move: toks[i - (clk ? 1 : 0)].v, clk });
+    } else if (toks[i].t === 'r') {
+      result = toks[i].v;
+    }
+  }
+
+  // Rebuild annotated movetext
+  let out = '';
+  for (const pl of plies) {
+    const mn      = Math.ceil(pl.p / 2);
+    const isWhite = pl.p % 2 === 1;
+
+    out += isWhite ? `${mn}. ${pl.move}` : ` ${pl.move}`;
+
+    // Merge [%clk] + user comment into one block
+    const parts = [];
+
+    if (pl.clk) {
+      const clkTag = pl.clk.match(/\[%clk [^\]]+\]/);
+      if (clkTag) parts.push(clkTag[0]);
+      // Preserve any non-clk content already in the comment
+      const rest = pl.clk
+        .replace(/^\s*\{\s*/, '').replace(/\s*\}\s*$/, '')
+        .replace(/\[%clk [^\]]+\]/, '').trim();
+      if (rest) parts.push(rest);
+    }
+
+    const note = noteMap[pl.p];
+    if (note) {
+      const txt = noteText(note);
+      if (txt) parts.push(txt);
+    }
+
+    if (parts.length) out += ` { ${parts.join(' ')} }`;
+
+    if (!isWhite) out += '\n';
+    else out += ' ';
+  }
+
+  return (out + result).trim();
+}
+
+function noteText(mv) {
+  if (mv.side === 'opp') {
+    const p = [];
+    if (mv.checks)   p.push(`Checks: ${mv.checks}`);
+    if (mv.captures) p.push(`Captures: ${mv.captures}`);
+    if (mv.threats)  p.push(`Threats: ${mv.threats}`);
+    return p.join('; ');
+  } else {
+    const cands = [mv.candidate1, mv.candidate2, mv.candidate3].filter(Boolean);
+    const p = [];
+    if (cands.length) p.push(`Candidates: ${cands.join(', ')}`);
+    if (mv.blunderCheck)
+      p.push(`Blunder check: ✓${mv.blunderMove ? ' ' + mv.blunderMove : ''}`);
+    return p.join(' | ');
+  }
+}
+
+// ─────────────────────────────────────────── Export
+
+function copyPGN() {
+  navigator.clipboard.writeText(document.getElementById('p-out').value)
+    .then(() => {
+      const b = event.currentTarget;
+      const orig = b.textContent;
+      b.textContent = 'Kopiert ✓';
+      setTimeout(() => b.textContent = orig, 2000);
+    });
+}
+
+function downloadPGN() {
+  const text = document.getElementById('p-out').value;
+  const name = (sess.gameId || 'game') + '_annotated.pgn';
+  dl(text, name, 'application/x-chess-pgn');
+}
+
+function downloadJSON() {
+  dl(JSON.stringify({ sess, ply }, null, 2),
+     (sess.gameId || 'session') + '_session.json',
+     'application/json');
+}
+
+function dl(text, filename, type) {
+  const a = Object.assign(document.createElement('a'), {
+    href:     URL.createObjectURL(new Blob([text], { type })),
+    download: filename
+  });
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// ─────────────────────────────────────────── Init
+
+function checkResume() {
+  const s = load();
+  document.getElementById('resume-card').hidden = !s;
+}
+
+checkResume();
+</script>
+</body>
+</html>
