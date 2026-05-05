@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>♟ Schach Notation</title>
+  <title>♟ Chess Notation</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -268,28 +268,28 @@
 
 <!-- ═══════════════════════════════════════════════════════ VIEW: SETUP -->
 <div id="v-setup" class="view">
-  <h1>♟ Schach Notation</h1>
+  <h1>♟ Chess Notation</h1>
 
   <div class="card">
-    <label for="in-url">Lichess-Spiel-URL</label>
+    <label for="in-url">Lichess Game URL</label>
     <input type="url" id="in-url" placeholder="https://lichess.org/abc123ef">
 
-    <label>Deine Farbe</label>
+    <label>Your colour</label>
     <div class="color-row">
-      <button class="color-opt sel" id="btn-white" onclick="pickColor('white')">♔ Weiß</button>
-      <button class="color-opt"     id="btn-black" onclick="pickColor('black')">♚ Schwarz</button>
+      <button class="color-opt sel" id="btn-white" onclick="pickColor('white')">♔ White</button>
+      <button class="color-opt"     id="btn-black" onclick="pickColor('black')">♚ Black</button>
     </div>
 
-    <button class="btn-primary btn-full" onclick="startGame()">Partie starten →</button>
+    <button class="btn-primary btn-full" onclick="startGame()">Start game →</button>
   </div>
 
   <div id="resume-card" class="card" hidden>
     <p style="font-size:.88rem; color:var(--text-dim); margin-bottom:12px;">
-      Gespeicherte Partie gefunden. Fortsetzen?
+      Saved game found. Resume?
     </p>
     <div class="btn-row">
-      <button onclick="resumeGame()">Fortsetzen</button>
-      <button class="btn-danger" onclick="discardSession()">Verwerfen</button>
+      <button onclick="resumeGame()">Resume</button>
+      <button class="btn-danger" onclick="discardSession()">Discard</button>
     </div>
   </div>
 </div>
@@ -298,73 +298,73 @@
 <div id="v-game" class="view" hidden>
 
   <div class="move-header">
-    <div class="big" id="g-label">Zug 1 · Weiß am Zug</div>
+    <div class="big" id="g-label">Move 1 · White to play</div>
     <div class="small" id="g-url"></div>
   </div>
 
-  <!-- Gegner am Zug -->
+  <!-- Opponent to move -->
   <div id="f-opp" class="card-opp" hidden>
-    <h2>Gegner am Zug</h2>
-    <label for="o-checks">Schachgebote</label>
-    <input type="text" id="o-checks" class="f20" placeholder="z.B. Nf6+, Rc1+">
-    <label for="o-caps">Schlagzüge</label>
-    <input type="text" id="o-caps"   class="f20" placeholder="z.B. Rxd5, Bxf3">
-    <label for="o-thr">Gefahren</label>
-    <input type="text" id="o-thr"    class="f20" placeholder="z.B. Qh7# Drohung">
+    <h2>Opponent to move</h2>
+    <label for="o-checks">Checks</label>
+    <input type="text" id="o-checks" class="f20" placeholder="e.g. Nf6+, Rc1+">
+    <label for="o-caps">Captures</label>
+    <input type="text" id="o-caps"   class="f20" placeholder="e.g. Rxd5, Bxf3">
+    <label for="o-thr">Threats</label>
+    <input type="text" id="o-thr"    class="f20" placeholder="e.g. Qh7#">
   </div>
 
-  <!-- Ich am Zug -->
+  <!-- My move -->
   <div id="f-me" class="card-me" hidden>
-    <h2>Ich am Zug</h2>
-    <label for="m-c1">Kandidat 1</label>
-    <input type="text" id="m-c1" class="f20" placeholder="z.B. Nf3">
-    <label for="m-c2">Kandidat 2</label>
-    <input type="text" id="m-c2" class="f20" placeholder="z.B. Bc4">
-    <label for="m-c3">Kandidat 3</label>
-    <input type="text" id="m-c3" class="f20" placeholder="z.B. d3">
+    <h2>My move</h2>
+    <label for="m-c1">Candidate 1</label>
+    <input type="text" id="m-c1" class="f20" placeholder="e.g. Nf3">
+    <label for="m-c2">Candidate 2</label>
+    <input type="text" id="m-c2" class="f20" placeholder="e.g. Bc4">
+    <label for="m-c3">Candidate 3</label>
+    <input type="text" id="m-c3" class="f20" placeholder="e.g. d3">
     <div class="row">
       <input type="checkbox" id="m-bl">
-      <label for="m-bl" style="color:var(--text)">Blundercheck</label>
-      <input type="text" id="m-blm" class="f20" placeholder="gespielte Zug">
+      <label for="m-bl" style="color:var(--text)">Blunder check</label>
+      <input type="text" id="m-blm" class="f20" placeholder="move played">
     </div>
   </div>
 
   <div class="btn-row">
-    <button class="btn-primary" style="flex:2" onclick="nextMove()">Nächster Zug →</button>
-    <button class="btn-danger"                  onclick="endGame()">Beenden</button>
+    <button class="btn-primary" style="flex:2" onclick="nextMove()">Next move →</button>
+    <button class="btn-danger"                  onclick="endGame()">End game</button>
   </div>
 
   <details id="hist-details">
-    <summary id="hist-sum">Zughistorie (0)</summary>
+    <summary id="hist-sum">Move history (0)</summary>
     <div class="hist-list" id="hist-list"></div>
   </details>
 </div>
 
 <!-- ══════════════════════════════════════════════════ VIEW: POST-GAME -->
 <div id="v-post" class="view" hidden>
-  <h1>♟ Partie abschließen</h1>
+  <h1>♟ Finish game</h1>
 
-  <div id="p-status" class="status status-info">PGN wird von Lichess geladen…</div>
+  <div id="p-status" class="status status-info">Loading PGN from Lichess…</div>
 
   <div id="p-out-card" class="card" hidden>
-    <h2>Annotiertes PGN</h2>
+    <h2>Annotated PGN</h2>
     <textarea id="p-out" class="pgn-out" readonly></textarea>
     <div class="btn-row mt12">
-      <button onclick="copyPGN()">Kopieren</button>
-      <button class="btn-primary" onclick="downloadPGN()">PGN speichern</button>
+      <button onclick="copyPGN()">Copy</button>
+      <button class="btn-primary" onclick="downloadPGN()">Save PGN</button>
     </div>
   </div>
 
   <div id="p-manual-card" class="card" hidden>
-    <h2>PGN manuell einfügen</h2>
-    <textarea id="p-manual" placeholder="PGN hier einfügen…" style="min-height:100px;"></textarea>
-    <button class="btn-primary btn-full" onclick="useManualPGN()">Annotieren</button>
+    <h2>Paste PGN manually</h2>
+    <textarea id="p-manual" placeholder="Paste PGN here…" style="min-height:100px;"></textarea>
+    <button class="btn-primary btn-full" onclick="useManualPGN()">Annotate</button>
   </div>
 
   <div class="card mt12">
     <div class="btn-row">
-      <button onclick="downloadJSON()">Session als JSON</button>
-      <button onclick="newGame()">Neue Partie</button>
+      <button onclick="downloadJSON()">Save session as JSON</button>
+      <button onclick="newGame()">New game</button>
     </div>
   </div>
 </div>
@@ -392,8 +392,8 @@ function sideOf(p, color) {
 
 function moveLabel(p) {
   const n   = Math.ceil(p / 2);
-  const who = p % 2 === 1 ? 'Weiß' : 'Schwarz';
-  return `Zug ${n} · ${who} am Zug`;
+  const who = p % 2 === 1 ? 'White' : 'Black';
+  return `Move ${n} · ${who} to play`;
 }
 
 function save() {
@@ -543,15 +543,15 @@ function endGame() {
 
 function renderHistory() {
   const n = sess.moves.length;
-  document.getElementById('hist-sum').textContent = `Zughistorie (${n})`;
+  document.getElementById('hist-sum').textContent = `Move history (${n})`;
 
   const rows = sess.moves.slice().reverse().map(mv => {
     let val = '';
     if (mv.side === 'opp') {
       const p = [];
-      if (mv.checks)   p.push(`Schach: ${mv.checks}`);
-      if (mv.captures) p.push(`Schläge: ${mv.captures}`);
-      if (mv.threats)  p.push(`Gefahren: ${mv.threats}`);
+      if (mv.checks)   p.push(`Checks: ${mv.checks}`);
+      if (mv.captures) p.push(`Captures: ${mv.captures}`);
+      if (mv.threats)  p.push(`Threats: ${mv.threats}`);
       val = p.join(' · ') || '–';
     } else {
       const cands = [mv.candidate1, mv.candidate2, mv.candidate3].filter(Boolean).join(', ');
@@ -575,12 +575,12 @@ async function fetchAndAnnotate() {
   const st = document.getElementById('p-status');
 
   if (!sess.gameId) {
-    setStatus(st, 'err', 'Keine Lichess-ID in der URL — bitte PGN manuell einfügen.');
+    setStatus(st, 'err', 'No Lichess game ID found in URL — please paste the PGN manually.');
     document.getElementById('p-manual-card').hidden = false;
     return;
   }
 
-  setStatus(st, 'info', `PGN wird geladen (${sess.gameId})…`);
+  setStatus(st, 'info', `Loading PGN (${sess.gameId})…`);
 
   try {
     const res = await fetch(
@@ -590,9 +590,9 @@ async function fetchAndAnnotate() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const pgn = await res.text();
     renderAnnotated(pgn);
-    setStatus(st, 'ok', 'PGN erfolgreich geladen und annotiert.');
+    setStatus(st, 'ok', 'PGN loaded and annotated successfully.');
   } catch (e) {
-    setStatus(st, 'err', `Fehler beim Laden: ${e.message}. Bitte PGN manuell einfügen.`);
+    setStatus(st, 'err', `Failed to load PGN: ${e.message}. Please paste it manually.`);
     document.getElementById('p-manual-card').hidden = false;
   }
 }
@@ -733,7 +733,7 @@ function copyPGN() {
     .then(() => {
       const b = event.currentTarget;
       const orig = b.textContent;
-      b.textContent = 'Kopiert ✓';
+      b.textContent = 'Copied ✓';
       setTimeout(() => b.textContent = orig, 2000);
     });
 }
